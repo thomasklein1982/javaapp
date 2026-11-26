@@ -1144,6 +1144,20 @@ function additionalJSCode(){
     }
   }
 
+  window.addEventListener("message",(ev)=>{
+    if(ev.data.type==="get-asset"){
+      let assetName=ev.data.data.assetName;
+      let url=$getAssetObjectURL(assetName);
+      if(url===assetName) url=null;
+      console.log(url);
+      ev.source.postMessage({
+        type: "get-asset-answer",
+        assetName: assetName,
+        url: url
+      });
+    }
+  });
+
   window.onMessage=function onMessage(sender,message){
     if($main && $main.onMessage){
       $main.onMessage(sender,message);

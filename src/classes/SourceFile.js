@@ -177,13 +177,17 @@ export class SourceFile{
               let assetName=sValue.substring(1,sValue.length-1);
               let asset=this.project.getAssetByName(assetName);
               if(asset){
-                //referencedAssets[assetName]=asset;
-                //t+="var(--"+assetName+")";
+                // let change={
+                //   from: value.from,
+                //   to: value.to,
+                //   ov: sValue,
+                //   nv: asset.file.code
+                // };
                 let change={
-                  from: value.from,
-                  to: value.to,
-                  ov: sValue,
-                  nv: asset.file.code
+                  from: attribute.from-1,
+                  to: attribute.from,
+                  ov: "",
+                  nv: ' data-asset="'+assetName+'" '
                 };
                 changes.push(change);
               }
@@ -265,6 +269,21 @@ export class SourceFile{
         let q=await p;
         return q;
       }
+      function $getAssetFromParent(assetName){
+        if(window.parent!==window){
+          let p=new Promise((fulfill,reject)=>{
+            let listener=(ev)=>{
+              if(ev.data.type==="get-asset-answer" && ev.data.assetName===assetName){
+                window.removeEventListener("message",listener);
+                fulfill(ev.data.url);
+              }
+            };
+            window.addEventListener("message",listener);
+            window.parent.postMessage({type: "get-asset", data: {assetName}});
+          });
+          return p;
+        }
+      }
       function $showPage(s){
         window.parent.postMessage({
           type: "showPage",
@@ -282,7 +301,6 @@ export class SourceFile{
             e.href=file.url;
           }
         }
-        if(!window.$servedFiles) return;
         els=document.querySelectorAll("[src]");
         for(let i=0;i<els.length;i++){
           let e=els[i];
@@ -293,6 +311,12 @@ export class SourceFile{
             s.src = file.url;
             document.body.appendChild(s);
             e.remove();
+          }else{
+            /*Versuch: Asset ersetzen:*/
+            let p=$getAssetFromParent(src);
+            p.then((url)=>{
+              e.src=url;
+            });
           }
         }
       }

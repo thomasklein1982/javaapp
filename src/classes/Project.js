@@ -139,13 +139,16 @@ export class Project{
     return -1;
   }
   
+  /**wird nur benutzt für HTML-Seiten */
   getUIPreviewCode(startPage,includeEruda){
+    
     let assetsCode="/****** ASSETS START ******/";
     for(let i=0;i<this.assets.length;i++){
       let a=this.assets[i];
       assetsCode+="loadAsset('"+a.file.code+"','"+a.name+"','"+a.file.mime+"');";
     }
-    assetsCode+="\n/****** ASSETS END ******/"
+    assetsCode+="\n/****** ASSETS END ******/";
+    //assetsCode wurde nicht benutzt. wegen Performance?
     let uiclazzesString=[];
     let uiclazzes=this.getUIClazzes();
     for(let i=0;i<uiclazzes.length;i++){
@@ -185,7 +188,7 @@ export class Project{
         ${window.appJScode}
         $App.hideConsoleIfUIPresentAfterSetup=true;
         ${window.additionalJSCode}
-        //${assetsCode}
+        ${assetsCode}
         ${js}
         window.$exerciseChecker=async()=>{};
         window.addEventListener('DOMContentLoaded',async function(){
@@ -383,7 +386,7 @@ window.SQLite = SQLite;
           .__jimage{
             justify-self: stretch;
             background-size: 100% 100%;
-            backgroundRepeat: no-repeat;
+            background-repeat: no-repeat;
           }
           .__jframe{
             background-color: white;
