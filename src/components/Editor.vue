@@ -764,7 +764,13 @@ export default {
       this.stop();
       this.clearRuntimeErrors();
       //this.database.clear();
-      this.project=p;
+      if(this.project){
+        this.project.defineFromOtherProject(p);
+        p=this.project;
+      }else{
+        this.project=p;
+      }
+      //this.project=p;
       await p.compile(true);
       //info-trainer-exercises: showAppPreviewWhenNotRunning (bee)
       let mainClazz=p.getClazzByName("Main");

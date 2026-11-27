@@ -138,7 +138,11 @@ export class Project{
     }
     return -1;
   }
-  
+  defineFromOtherProject(p){
+    this.fromJSON(p.toJSON());
+  }
+
+
   /**wird nur benutzt für HTML-Seiten */
   getUIPreviewCode(startPage,includeEruda){
     

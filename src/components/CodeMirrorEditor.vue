@@ -34,6 +34,7 @@ export default {
     language: String,
     modelValue: String,
     settings: Object,
+    clazz: Object,
     fontSize: {
       type: Number,
       default: 20
@@ -44,6 +45,12 @@ export default {
     }
   },
   emits: ["update:modelValue","change","content-changed"],
+  watch: {
+    clazz(nv,ov){
+      /** hack für Peggy-parser, das ist keine saubere lösung! */
+      this.setCode(this.clazz.src);
+    }
+  },
   computed: {
     languagePlugins(){
       if(this.language==="html"){
@@ -127,15 +134,16 @@ export default {
     this.editor.component=this;
   },
   methods: {
-    setCode(){
-      //wird nicht gebraucht wegen v-model
-    },
-    // setCode2(code){
-    //   var old=this.editor.state.doc.toString();
-    //   this.editor.dispatch({
-    //     changes: {from: 0, to: old.length, insert: code}
-    //   });
+    // setCode(){
+
+    //   //wird nicht gebraucht wegen v-model
     // },
+    setCode(code){
+      var old=this.editor.state.doc.toString();
+      this.editor.dispatch({
+        changes: {from: 0, to: old.length, insert: code}
+      });
+    },
     updateLinter(){
 
     },
